@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snitch — it tells you when the whales move</title>
+<meta name="description" content="Snitch watches the Solana wallets you choose and reports every buy and sell they make, on any venue. Live web UI, Telegram and webhook alerts, your own Postgres. Holds no keys. One-click deploy on Railway.">
+<meta property="og:title" content="Snitch — it tells you when the whales move">
+<meta property="og:description" content="Self-hosted Solana wallet tracker. Every buy and sell, on any venue, live in your browser and on Telegram. Holds no keys.">
+<meta property="og:image" content="https://ksrichard.github.io/snitch-assets/img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="snitch-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-0:#07080c;--ink-1:#0c0e14;--ink-2:#12151e;--ink-3:#191d29;--line:#262b3b;
+  --text:#eceef4;--text-2:#b6bccb;--muted:#7e879b;
+  --tape:#ffd23f;--tape-ink:#1a1400;--buy:#3ddc97;--sell:#ff5d73;
+  --sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--ink-0);color:var(--text);font-family:var(--sans);line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* the caution tape that runs across the page */
+.tape{background:repeating-linear-gradient(-45deg,var(--tape) 0 22px,var(--ink-0) 22px 44px);height:14px;opacity:.9}
+.tape-text{background:var(--tape);color:var(--tape-ink);font:600 13px/1 var(--mono);letter-spacing:.3em;white-space:nowrap;overflow:hidden;padding:9px 0;transform:rotate(-1.2deg) scale(1.04);box-shadow:0 10px 30px -10px rgb(255 210 63/35%)}
+.tape-text span{display:inline-block;animation:crawl 40s linear infinite}
+@keyframes crawl{to{transform:translateX(-50%)}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgb(7 8 12/72%);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:20px}
+.brand img{width:36px;height:36px}
+.brand b{color:var(--tape)}
+nav .links{display:flex;gap:26px;align-items:center;font-size:15px;color:var(--text-2)}
+nav .links a{text-decoration:none}
+nav .links a:hover{color:var(--text)}
+@media (max-width:720px){nav .links a:not(.btn){display:none}}
+
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--sans);text-decoration:none;border-radius:12px;padding:15px 22px;transition:transform .15s,box-shadow .15s}
+.btn-tape{background:var(--tape);color:var(--tape-ink);box-shadow:0 10px 30px -8px rgb(255 210 63/45%)}
+.btn-tape:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgb(255 210 63/60%)}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--muted)}
+.btn-sm{padding:10px 15px;font-size:14px;border-radius:10px}
+
+/* hero */
+.hero{position:relative;padding:84px 0 70px;overflow-x:clip}
+.hero::before{content:"";position:absolute;inset:-200px -20% auto;height:700px;background:radial-gradient(closest-side,rgb(255 210 63/14%),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+@media (max-width:940px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:50px}}
+.kicker{font:600 13px var(--mono);letter-spacing:.32em;color:var(--tape);text-transform:uppercase}
+h1{font-size:clamp(42px,6.4vw,76px);line-height:1.02;letter-spacing:-.03em;margin:18px 0 22px}
+h1 em{font-style:normal;color:var(--tape);position:relative;white-space:nowrap}
+h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.12em;background:var(--tape);opacity:.35;border-radius:4px}
+.lede{font-size:20px;color:var(--text-2);max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:34px 0 22px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;font:500 14px var(--mono);color:var(--muted)}
+.trust span::before{content:"✓ ";color:var(--buy)}
+
+/* the live tip-line in the hero */
+.feed{position:relative;background:linear-gradient(180deg,var(--ink-2),var(--ink-1));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 40px 80px -40px #000,0 0 0 1px rgb(255 255 255/2%) inset}
+.feed-head{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.feed-head .t{display:flex;align-items:center;gap:10px;font-weight:700}
+.feed-head .t img{width:30px;height:30px}
+.live{font:600 12px var(--mono);letter-spacing:.2em;color:var(--buy);border:1px solid rgb(61 220 151/35%);border-radius:99px;padding:5px 10px;display:flex;align-items:center;gap:7px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--buy);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.msgs{display:flex;flex-direction:column;gap:10px;height:330px;overflow:hidden;mask-image:linear-gradient(180deg,#000 75%,transparent)}
+.msg{background:var(--ink-3);border:1px solid var(--line);border-left:3px solid var(--buy);border-radius:12px;padding:11px 14px;font:13.5px/1.5 var(--mono);color:var(--text-2);animation:drop .5s cubic-bezier(.2,.9,.3,1.3)}
+.msg.sell{border-left-color:var(--sell)}
+.msg.conf{border-left-color:var(--tape);background:linear-gradient(90deg,rgb(255 210 63/9%),var(--ink-3))}
+.msg b{color:var(--text)}
+.msg .buy{color:var(--buy);font-weight:600}.msg .sl{color:var(--sell);font-weight:600}.msg .cf{color:var(--tape);font-weight:600}
+.msg small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.98)}}
+.feed-note{font:12px var(--mono);color:var(--muted);text-align:center;margin-top:12px}
+
+/* sections */
+section{padding:90px 0}
+.sec-head{max-width:720px;margin-bottom:46px}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin-top:12px}
+.sec-head p{color:var(--text-2);font-size:18px;margin-top:14px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:940px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.grid{grid-template-columns:1fr}}
+.card{background:var(--ink-1);border:1px solid var(--line);border-radius:18px;padding:26px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#3a4157;transform:translateY(-3px)}
+.card .ico{font-size:28px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:var(--ink-3);border:1px solid var(--line);margin-bottom:18px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{color:var(--text-2);font-size:15.5px}
+.card code{font:13px var(--mono);color:var(--tape);background:rgb(255 210 63/9%);padding:1px 6px;border-radius:5px}
+
+/* the one idea */
+.idea{background:linear-gradient(180deg,var(--ink-1),var(--ink-0));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.idea .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+@media (max-width:940px){.idea .wrap{grid-template-columns:1fr}}
+.ledger{font:14px/1.9 var(--mono);background:var(--ink-0);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.ledger .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0}
+.ledger .row:last-child{border:0}
+.ledger .plus{color:var(--buy)}.ledger .minus{color:var(--sell)}
+.ledger .verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgb(61 220 151/10%);color:var(--buy);font-weight:600}
+
+/* screenshots */
+.shots{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+@media (max-width:940px){.shots{grid-template-columns:1fr}}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 70px -40px #000;background:var(--ink-1)}
+.shot figcaption{font:13px var(--mono);color:var(--muted);padding:12px 16px;border-top:1px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:20px}
+.phone{max-width:300px;margin:0 auto;border-radius:34px;border:8px solid #1b1f2b;overflow:hidden;box-shadow:0 40px 70px -30px #000}
+.sample{font:12.5px var(--mono);color:var(--muted);margin-top:18px;text-align:center}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+.step{position:relative;padding:28px 26px 26px;border-radius:18px;background:var(--ink-1);border:1px solid var(--line)}
+.step::before{counter-increment:s;content:"0" counter(s);font:700 44px var(--mono);color:transparent;-webkit-text-stroke:1px var(--tape);display:block;margin-bottom:10px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{color:var(--text-2);font-size:15.5px}
+
+/* faq */
+.faq{max-width:820px}
+details{border:1px solid var(--line);background:var(--ink-1);border-radius:14px;margin-bottom:12px;padding:0 22px}
+summary{cursor:pointer;list-style:none;padding:19px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--tape);font:600 22px var(--mono);line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--text-2);padding:0 0 20px;font-size:15.5px}
+
+/* final call */
+.final{text-align:center;position:relative;overflow:hidden}
+.final::before{content:"";position:absolute;inset:auto -10% -260px;height:520px;background:radial-gradient(closest-side,rgb(255 210 63/16%),transparent);pointer-events:none}
+.final img.logo{width:120px;height:120px;margin:0 auto 22px;filter:drop-shadow(0 20px 40px rgb(255 210 63/25%));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.final p{color:var(--text-2);font-size:19px;margin:16px auto 32px;max-width:560px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="snitch-icon.svg" alt=""><span>Snitch<b>.</b></span></a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-tape btn-sm" href="https://railway.com/deploy/snitch">Deploy</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="kicker">🐀 Whale informant · Solana</div>
+      <h1>It tells you when the <em>whales move.</em></h1>
+      <p class="lede">Hand Snitch any Solana wallets and it reports every buy and sell they make, on any exchange, the moment it lands on chain. Live in your browser, on Telegram, or to your own webhook.</p>
+      <div class="cta">
+        <a class="btn btn-tape" href="https://railway.com/deploy/snitch">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          Deploy on Railway
+        </a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <div class="trust"><span>Holds no keys</span><span>Your own database</span><span>Every venue</span><span>Up in ~2 minutes</span></div>
+    </div>
+
+    <div class="feed" aria-label="Example alerts">
+      <div class="feed-head">
+        <div class="t"><img src="snitch-icon.svg" alt="">The tip line</div>
+        <div class="live">LIVE</div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="feed-note">Example alerts, as Snitch formats them</div>
+    </div>
+  </div>
+</header>
+
+<div class="tape-text" aria-hidden="true"><span>SNITCH IS WATCHING ✦ EVERY BUY ✦ EVERY SELL ✦ EVERY VENUE ✦ NO KEYS ✦ NO SIGNING ✦ NO TRANSACTIONS ✦ SNITCH IS WATCHING ✦ EVERY BUY ✦ EVERY SELL ✦ EVERY VENUE ✦ NO KEYS ✦ NO SIGNING ✦ NO TRANSACTIONS ✦</span></div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">The case file</div>
+      <h2>Everything a good informant does. Nothing a trader would.</h2>
+      <p>Snitch watches and reports. It never touches a wallet, so there's nothing to steal and nothing to sign.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><div class="ico">🔍</div><h3>Every venue, even tomorrow's</h3><p>Snitch reads what the wallet ended up holding, not how one exchange encodes a swap. Jupiter, Raydium, PumpSwap, Orca, Pump.fun, and whatever launches next week.</p></div>
+      <div class="card reveal"><div class="ico">📡</div><h3>Live, searchable history</h3><p>Trades stream into the web UI as they happen. Search by token, wallet or signature, filter by venue, side or size, and export to CSV.</p></div>
+      <div class="card reveal"><div class="ico">✈️</div><h3>Telegram &amp; webhooks</h3><p>Push alerts to one or several Telegram channels, each choosing trades, confluence, or both, and to any URL as clean JSON.</p></div>
+      <div class="card reveal"><div class="ico">🐋</div><h3>Confluence alerts</h3><p>When several of your wallets pile into the same token within minutes, you get one alert that says so.</p></div>
+      <div class="card reveal"><div class="ico">💰</div><h3>What each sale made</h3><p>Optionally remember what a wallet paid, so its sale reports profit or loss. Only for buys Snitch saw, never a guessed figure.</p></div>
+      <div class="card reveal"><div class="ico">🎯</div><h3>Honest amounts</h3><p>Token amounts are exact. Money amounts carry a <code>~</code> when fees blur them, and are made exact only when a venue's own figure checks out.</p></div>
+      <div class="card reveal"><div class="ico">🔐</div><h3>Holds no keys</h3><p>No private keys, no signing, no transactions. It can't trade, so it can't trade badly.</p></div>
+      <div class="card reveal"><div class="ico">🗄️</div><h3>Your data, your database</h3><p>Every trade is saved to your own Postgres before any alert goes out. A Telegram outage never loses a record.</p></div>
+      <div class="card reveal"><div class="ico">⚙️</div><h3>Configured from the browser</h3><p>Wallets, endpoints, Telegram and thresholds all live in the Settings page. Save, and Snitch restarts on the new setup in seconds.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="idea">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">The one trick</div>
+      <h2>Follow the money, not the paperwork.</h2>
+      <p style="color:var(--text-2);font-size:18px;margin-top:16px">Most trackers decode each exchange's instructions, and break when a new one shows up. Snitch asks one question of every transaction: <b style="color:var(--text)">what did this wallet end up with?</b></p>
+      <p style="color:var(--text-2);font-size:18px;margin-top:14px">Token in, money out: a buy. Token out, money in: a sell. Anything else isn't a trade. That's why it works on venues that didn't exist when it was written.</p>
+    </div>
+    <div class="ledger reveal">
+      <div class="row"><span>wallet</span><span>whale-1</span></div>
+      <div class="row"><span>WIF</span><span class="plus">+3,500.000000</span></div>
+      <div class="row"><span>SOL</span><span class="minus">−11.80</span></div>
+      <div class="row"><span>venue</span><span>doesn't matter</span></div>
+      <div class="verdict">→ BUY 3,500 WIF for ~11.8 SOL</div>
+    </div>
+  </div>
+</section>
+
+<section id="look">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">The surveillance desk</div>
+      <h2>A control room you'll actually want to open.</h2>
+    </div>
+    <div class="shots">
+      <figure class="shot reveal"><img src="img/activity.webp" alt="Snitch activity page with live buys and sells" loading="lazy" width="1600" height="1288"><figcaption>Activity: every trade, live, with search, filters and CSV</figcaption></figure>
+      <div class="stack">
+        <figure class="shot reveal"><img src="img/detail.webp" alt="A trade's detail page" loading="lazy" width="1600" height="806"><figcaption>Trade detail: what's exact, what's approximate, and why</figcaption></figure>
+        <figure class="shot reveal"><img src="img/confluence.webp" alt="A confluence alert" loading="lazy" width="1600" height="550"><figcaption>Confluence: three wallets, one token</figcaption></figure>
+        <div class="phone reveal"><img src="img/phone.webp" alt="Snitch on a phone" loading="lazy" width="700" height="1192"></div>
+      </div>
+    </div>
+    <p class="sample">Screens shown with sample data.</p>
+  </div>
+</section>
+
+<section id="how" style="background:var(--ink-1);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Three steps</div>
+      <h2>From zero to tailing a whale in about two minutes.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Deploy</h3><p>Click <b>Deploy on Railway</b>. You get Snitch and its Postgres database, wired together, with every setting at a working default and a password generated for you.</p></div>
+      <div class="step reveal"><h3>Log in</h3><p>Copy <code style="font:13px var(--mono);color:var(--tape)">API_TOKEN</code> from the Snitch service's Variables tab, open its public URL, and sign in.</p></div>
+      <div class="step reveal"><h3>Tail a wallet</h3><p>Paste a Solana address. Snitch starts streaming it within seconds, and its next trade shows up live. Add Telegram whenever you like.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Questions for the informant</div>
+      <h2>FAQ</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Does Snitch need my private key or wallet access?</summary><p>No. It only reads public chain data. It holds no keys, signs nothing and sends no transactions, and can't be made to.</p></details>
+      <details><summary>Do I need a paid Solana RPC?</summary><p>No. It works out of the box on the public Solana endpoints. They rate-limit hard, so a paid endpoint (Helius, QuickNode, Triton) misses fewer trades on busy wallets. You can switch any time from the Settings page.</p></details>
+      <details><summary>What does it cost to run?</summary><p>Snitch itself is free to deploy. You pay Railway for the resources the service and its database use, on Railway's usage-based pricing. It's one small service and a small Postgres.</p></details>
+      <details><summary>Which exchanges does it support?</summary><p>All of them, by design. Detection works from the wallet's balance changes, so any venue that moves tokens in or out of a wallet is covered, including new ones. A venue's name is only a label.</p></details>
+      <details><summary>Why do some amounts start with a ~?</summary><p>A wallet's SOL change also includes transaction fees, account rent and tips, so the money side is approximate unless a venue published a figure that reconciles with the wallet's own balances. Snitch marks the difference instead of hiding it.</p></details>
+      <details><summary>Does it tell me which wallets to follow, or which are winning?</summary><p>No. Snitch reports what the wallets you choose actually did. It shows profit on a single sale when it saw the buy, and never invents a win rate or a lifetime record.</p></details>
+      <details><summary>How many wallets can it watch?</summary><p>As many as your RPC endpoint can keep up with. On the public endpoint, start with a handful; a paid endpoint handles far more.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <img class="logo" src="snitch-icon.svg" alt="The Snitch rat in a fedora">
+    <h2>Put a tail on the whales.</h2>
+    <p>One click, one database, every trade. Your own informant, on your own account.</p>
+    <a class="btn btn-tape" href="https://railway.com/deploy/snitch">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      Deploy Snitch on Railway
+    </a>
+  </div>
+</section>
+
+<div class="tape"></div>
+<footer>
+  <div class="wrap">
+    <span>🐀 Snitch: a monitor, not a trader.</span>
+    <span>Not financial advice. Snitch reports trades; it doesn't pick winners.</span>
+  </div>
+</footer>
+
+<script>
+// Example alerts in the shape Snitch posts them. Illustrative only, and labelled so on the page.
+const alerts = [
+  ['buy','🟢 <b>whale-1</b> <span class="buy">BUY</span> 1.2M <b>WIF</b> for ~40 SOL on Jupiter','just now'],
+  ['sell','🔴 <b>big-fish</b> <span class="sl">SELL</span> 12K <b>WIF</b> for 40.12 SOL on Raydium CPMM','+~6.2 SOL (+18%) · held 1.5h'],
+  ['conf','🐋 <span class="cf">CONFLUENCE</span> <b>3 wallets</b> bought <b>BONK</b> for ~92 SOL','whale-1 · orca-7 · shark · within 12m'],
+  ['buy','🟢 <b>shark</b> <span class="buy">BUY</span> 88M <b>BONK</b> for ~512.4 USDC on Orca','$510.40'],
+  ['sell','🔴 <b>whale-1</b> <span class="sl">SELL</span> 1.5M <b>WYNN</b> for ~3.1 SOL on PumpSwap','−~1.15 SOL (−27%) · held 41m'],
+  ['buy','🟢 <b>orca-7</b> <span class="buy">BUY</span> 2.4M <b>POPCAT</b> for ~25 SOL on Jupiter','$4,600'],
+];
+const box = document.getElementById('msgs');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let i = 0;
+function push(){
+  const [k,t,s] = alerts[i++ % alerts.length];
+  const el = document.createElement('div');
+  el.className = 'msg ' + k;
+  el.innerHTML = '🐀 Snitch: ' + t + '<small>' + s + '</small>';
+  box.prepend(el);
+  while (box.children.length > 6) box.lastChild.remove();
+}
+for (let n = 0; n < 4; n++) push();
+if (!reduce) setInterval(push, 2600);
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
