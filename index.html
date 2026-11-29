@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snitch — it tells you when the whales move</title>
-<meta name="description" content="Snitch watches the Solana wallets you choose and reports every buy and sell they make, on any venue. Live web UI, Telegram and webhook alerts, your own Postgres. Holds no keys. One-click deploy on Railway.">
+<meta name="description" content="Snitch watches the Solana wallets you choose and reports every buy and sell they make, on any venue. Live web UI, Telegram, Discord and webhook alerts, your own Postgres, scales with replicas. Holds no keys. One-click deploy on Railway.">
 <meta property="og:title" content="Snitch — it tells you when the whales move">
 <meta property="og:description" content="Self-hosted Solana wallet tracker. Every buy and sell, on any venue, live in your browser and on Telegram. Holds no keys.">
 <meta property="og:image" content="https://ksrichard.github.io/snitch-assets/img/og.png">
@@ -161,6 +161,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--tape);font:600 22px var(--mono);line-height:1;transition:transform .2s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--text-2);padding:0 0 20px;font-size:15.5px}
+details code{font:13px var(--mono);color:var(--tape);background:rgb(255 210 63/9%);padding:1px 6px;border-radius:5px}
 
 /* final call */
 .final{text-align:center;position:relative;overflow:hidden}
@@ -183,6 +184,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <a class="brand" href="#"><img src="snitch-icon.svg" alt=""><span>Snitch<b>.</b></span></a>
     <div class="links">
       <a href="#features">Features</a>
+      <a href="#new">New</a>
       <a href="#how">How it works</a>
       <a href="#scale">Scaling</a>
       <a href="#faq">FAQ</a>
@@ -230,13 +232,37 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="grid">
       <div class="card reveal"><div class="ico">🔍</div><h3>Every venue, even tomorrow's</h3><p>Snitch reads what the wallet ended up holding, not how one exchange encodes a swap. Jupiter, Raydium, PumpSwap, Orca, Pump.fun, and whatever launches next week.</p></div>
       <div class="card reveal"><div class="ico">📡</div><h3>Live, searchable history</h3><p>Trades stream into the web UI as they happen. Search by token, wallet or signature, filter by venue, side or size, and export to CSV.</p></div>
-      <div class="card reveal"><div class="ico">✈️</div><h3>Telegram &amp; webhooks</h3><p>Push alerts to one or several Telegram channels, each choosing trades, confluence, or both, and to any URL as clean JSON.</p></div>
+      <div class="card reveal"><div class="ico">✈️</div><h3>Telegram, Discord &amp; webhooks</h3><p>Push alerts to Telegram channels, a Discord channel, and any URL as clean, signed JSON. Each channel picks trades, confluence, or both.</p></div>
       <div class="card reveal"><div class="ico">🐋</div><h3>Confluence alerts</h3><p>When several of your wallets pile into the same token within minutes, you get one alert that says so.</p></div>
       <div class="card reveal"><div class="ico">💰</div><h3>What each sale made</h3><p>Optionally remember what a wallet paid, so its sale reports profit or loss. Only for buys Snitch saw, never a guessed figure.</p></div>
       <div class="card reveal"><div class="ico">🎯</div><h3>Honest amounts</h3><p>Token amounts are exact. Money amounts carry a <code>~</code> when fees blur them, and are made exact only when a venue's own figure checks out.</p></div>
       <div class="card reveal"><div class="ico">🔐</div><h3>Holds no keys</h3><p>No private keys, no signing, no transactions. It can't trade, so it can't trade badly.</p></div>
       <div class="card reveal"><div class="ico">🗄️</div><h3>Your data, your database</h3><p>Every trade is saved to your own Postgres before any alert goes out. A Telegram outage never loses a record.</p></div>
-      <div class="card reveal"><div class="ico">⚙️</div><h3>Configured from the browser</h3><p>Wallets, endpoints, Telegram and thresholds all live in the Settings page. Save, and Snitch restarts on the new setup in seconds.</p></div>
+      <div class="card reveal"><div class="ico">⚙️</div><h3>Configured from the browser</h3><p>Wallets, rules, buttons, endpoints and channels all live in the UI, with a full API behind it. Save, and Snitch restarts on the new setup in seconds.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="new" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">New in 0.2</div>
+      <h2>Sharper tips, tighter control.</h2>
+      <p>Everything a trader asked for, without turning the informant into a trader.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><div class="ico">🆕</div><h3>New position or sold out</h3><p>Every alert says whether the wallet just opened a position, added to one, trimmed it, or sold out, read from its own balance before and after.</p></div>
+      <div class="card reveal"><div class="ico">⚡</div><h3>Latency on every alert</h3><p>How many seconds after the block Snitch had it ready. Speed is what you judge a tracker on, so it shows its own.</p></div>
+      <div class="card reveal"><div class="ico">📊</div><h3>Token context</h3><p>Market cap, liquidity and age at a glance, credited to DexScreener every time. Snitch never passes a third party's figure off as its own.</p></div>
+      <div class="card reveal"><div class="ico">🎛️</div><h3>Rules per wallet</h3><p>Buys only, sells only, a SOL or dollar minimum, or mute for a few hours. A quiet trade is still saved; only the ping waits.</p></div>
+      <div class="card reveal"><div class="ico">🏷️</div><h3>Groups to channels</h3><p>Tag wallets as KOLs, whales or funds, and send each group to its own Telegram or Discord channel.</p></div>
+      <div class="card reveal"><div class="ico">🔘</div><h3>Your trade buttons</h3><p>Photon, Axiom, GMGN, BullX, Trojan or your own: add, reorder and give each an icon. Put your referral link in and earn from your alerts.</p></div>
+      <div class="card reveal"><div class="ico">📈</div><h3>Since the alert</h3><p>Every trade shows how its token has moved since you were told, and each token gets a page with every tracked wallet in it.</p></div>
+      <div class="card reveal"><div class="ico">🕰️</div><h3>History on day one</h3><p>Add a wallet and see its last trades straight away, marked as history and never alerted.</p></div>
+      <div class="card reveal"><div class="ico">💸</div><h3>Transfers and outages</h3><p>Hear when a watched wallet moves a pile of SOL without trading, and when the live stream drops and comes back.</p></div>
+      <div class="card reveal"><div class="ico">🤖</div><h3>Telegram commands</h3><p><code>/add</code>, <code>/mute</code>, <code>/list</code>, <code>/status</code> from your phone. Only the user IDs you name; everyone else is ignored.</p></div>
+      <div class="card reveal"><div class="ico">👀</div><h3>A viewer login</h3><p>Share the dashboard with friends or your group with a second password that can look at everything and change nothing.</p></div>
+      <div class="card reveal"><div class="ico">🔔</div><h3>Browser alerts</h3><p>A notification and a sound for every live trade while a Snitch tab is open. And a blocklist for the tokens you never want to hear about.</p></div>
     </div>
   </div>
 </section>
@@ -325,6 +351,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <details><summary>Which exchanges does it support?</summary><p>All of them, by design. Detection works from the wallet's balance changes, so any venue that moves tokens in or out of a wallet is covered, including new ones. A venue's name is only a label.</p></details>
       <details><summary>Why do some amounts start with a ~?</summary><p>A wallet's SOL change also includes transaction fees, account rent and tips, so the money side is approximate unless a venue published a figure that reconciles with the wallet's own balances. Snitch marks the difference instead of hiding it.</p></details>
       <details><summary>Does it tell me which wallets to follow, or which are winning?</summary><p>No. Snitch reports what the wallets you choose actually did. It shows profit on a single sale when it saw the buy, and never invents a win rate or a lifetime record.</p></details>
+      <details><summary>Where do the market caps come from?</summary><p>DexScreener, and every alert says so. Snitch cannot measure a market cap itself (that needs a circulating supply, which nothing on chain states), so it shows DexScreener's figure, credited to DexScreener, and never a fully diluted value dressed up as one.</p></details>
+      <details><summary>Can my group see it without being able to change anything?</summary><p>Yes. Set a viewer password and share it: viewers see every trade, wallet and token page, but not the settings, and the server refuses any change they try. Changing the password logs them all out.</p></details>
+      <details><summary>Can I manage it from my phone?</summary><p>The web UI works on a phone, and with your Telegram user ID set as an admin you can <code>/add</code>, <code>/remove</code>, <code>/pause</code>, <code>/mute</code> and <code>/list</code> wallets straight from Telegram. Commands only touch the watchlist, never the settings.</p></details>
       <details><summary>How many wallets can it watch?</summary><p>As many as your RPC endpoint can keep up with. On the public endpoint, start with a handful; a paid endpoint handles far more. And when one instance is not enough, add replicas: they share the watchlist.</p></details>
       <details><summary>Can I run more than one instance?</summary><p>Yes. Raise the replicas on Railway and the instances split the wallets evenly through the shared database. If one stops, the others take over its wallets within seconds, and an alert never goes out twice. Each instance opens its own RPC connections, so check your RPC plan's limits.</p></details>
     </div>
@@ -354,12 +383,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <script>
 // Example alerts in the shape Snitch posts them. Illustrative only, and labelled so on the page.
 const alerts = [
-  ['buy','🟢 <b>whale-1</b> <span class="buy">BUY</span> 1.2M <b>WIF</b> for ~40 SOL on Jupiter','just now'],
-  ['sell','🔴 <b>big-fish</b> <span class="sl">SELL</span> 12K <b>WIF</b> for 40.12 SOL on Raydium CPMM','+~6.2 SOL (+18%) · held 1.5h'],
+  ['buy','🟢 <span class="buy">BUY</span> · <span class="cf">🆕 New position</span> · <b>whale-1</b><br>1.2M <b>WIF</b> for ~40 SOL on Jupiter','📊 MC $1.2M · Liq $48K · 3h old · ⚡ ~1.8s'],
+  ['sell','🔴 <span class="sl">SELL</span> · <span class="sl">🚪 Sold out</span> · <b>big-fish</b><br>12K <b>WIF</b> for 40.12 SOL on Raydium CPMM','+~6.2 SOL (+18%) · held 1.5h · ⚡ ~2.1s'],
   ['conf','🐋 <span class="cf">CONFLUENCE</span> <b>3 wallets</b> bought <b>BONK</b> for ~92 SOL','whale-1 · orca-7 · shark · within 12m'],
-  ['buy','🟢 <b>shark</b> <span class="buy">BUY</span> 88M <b>BONK</b> for ~512.4 USDC on Orca','$510.40'],
-  ['sell','🔴 <b>whale-1</b> <span class="sl">SELL</span> 1.5M <b>WYNN</b> for ~3.1 SOL on PumpSwap','−~1.15 SOL (−27%) · held 41m'],
-  ['buy','🟢 <b>orca-7</b> <span class="buy">BUY</span> 2.4M <b>POPCAT</b> for ~25 SOL on Jupiter','$4,600'],
+  ['buy','🟢 <span class="buy">BUY</span> · ➕ Added · <b>shark</b><br>88M <b>BONK</b> for ~512.4 USDC on Orca','📊 MC $1.4B · Liq $9.8M · ⚡ ~1.2s'],
+  ['sell','🔴 <span class="sl">SELL</span> · ➖ Partial sell · <b>whale-1</b><br>1.5M <b>WYNN</b> for ~3.1 SOL on PumpSwap','−~1.15 SOL (−27%) · held 41m · ⚡ ~3.4s'],
+  ['conf','💸 <b>orca-7</b> sent <b>350 SOL</b> to a fresh wallet','a transfer, not a trade: maybe moving house'],
 ];
 const box = document.getElementById('msgs');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
