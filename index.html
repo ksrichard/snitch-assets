@@ -112,6 +112,22 @@ h2{font-size:clamp(32px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margi
 .ledger .plus{color:var(--buy)}.ledger .minus{color:var(--sell)}
 .ledger .verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgb(61 220 151/10%);color:var(--buy);font-weight:600}
 
+/* discover */
+.discover .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:50px;align-items:center}
+@media (max-width:940px){.discover .wrap{grid-template-columns:1fr}}
+.cand{background:var(--ink-0);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.cand-head{display:flex;justify-content:space-between;align-items:center;font:14px var(--mono)}
+.cand-pass{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--buy);background:rgb(61 220 151/12%);padding:4px 10px;border-radius:999px}
+.cand-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cand-chips span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--ink-2);border:1px solid var(--line);color:var(--text-2)}
+.cand-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:10px;background:var(--ink-1);border:1px solid var(--line)}
+.cand-figs small{display:block;font-size:11px;color:var(--muted)}
+.cand-figs b{font:500 15px var(--mono)}
+.cand-note{font-size:12.5px;color:var(--muted)}
+.cand-actions{display:flex;gap:8px}
+.cand-actions span{font-size:13px;font-weight:600;padding:7px 12px;border-radius:9px;border:1px solid var(--line);color:var(--text)}
+.cand-actions span:first-child{background:var(--tape);color:var(--tape-ink);border-color:transparent}
+
 /* scaling */
 .scale .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center}
 @media (max-width:940px){.scale .wrap{grid-template-columns:1fr}}
@@ -185,6 +201,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="links">
       <a href="#features">Features</a>
       <a href="#new">New</a>
+      <a href="#discover">Discover</a>
       <a href="#how">How it works</a>
       <a href="#scale">Scaling</a>
       <a href="#faq">FAQ</a>
@@ -267,6 +284,36 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   </div>
 </section>
 
+<section class="discover" id="discover" style="background:var(--ink-1);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">New · Discover</div>
+      <h2>Not sure who to tail? Snitch keeps a lookout.</h2>
+      <p style="color:var(--text-2);font-size:18px;margin-top:16px">Snitch spots wallets that may be worth watching, checks them, and checks them again every day. You decide: nothing joins your watchlist until you press Add.</p>
+      <ul class="scale-points">
+        <li><span class="dot">🏃</span><span><b>Who got there first.</b> When your wallets buy, Snitch looks at who bought the same token just before them. Ahead of yours on two tokens or more, and it's on the list. No key needed.</span></li>
+        <li><span class="dot">🧠</span><span><b>GMGN's smart money.</b> Add a read-only GMGN key and Snitch pulls its smart-money feed and each candidate's track record. It never needs a signing key.</span></li>
+        <li><span class="dot">🧪</span><span><b>Every bar, no shortcuts.</b> Profit over 7 and 30 days, a real winrate, a trade today, buys worth an alert, no wash traders or sandwich bots. A big winner with a bad winrate still fails.</span></li>
+        <li><span class="dot">🎚️</span><span><b>On by default, off in one tap.</b> A switch on the Discover page, and the thresholds in Settings. Their figures are labelled as GMGN's, never passed off as Snitch's.</span></li>
+      </ul>
+    </div>
+    <div class="cand reveal" aria-label="A candidate on the Discover page">
+      <div class="cand-head"><span>DoNt…gd3d</span><span class="cand-pass">passed</span></div>
+      <div class="cand-chips"><span>GMGN smart money</span><span>ahead of yours on 3 tokens</span></div>
+      <div class="cand-figs">
+        <div><small>Winrate 30d</small><b>62%</b></div>
+        <div><small>Profit 7d</small><b>$2,514</b></div>
+        <div><small>Profit 30d</small><b>$9,120</b></div>
+        <div><small>Typical buy</small><b>2.00 SOL</b></div>
+        <div><small>Avg hold</small><b>31 min</b></div>
+        <div><small>Trades / week</small><b>580</b></div>
+      </div>
+      <div class="cand-note">GMGN's figures, checked 22m ago · an illustration</div>
+      <div class="cand-actions"><span>Add to watchlist</span><span>Dismiss</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="idea">
   <div class="wrap">
     <div class="reveal">
@@ -295,7 +342,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <li><span class="dot">⚖️</span><span><b>An even split.</b> Every wallet belongs to exactly one instance, and adding one moves only its own share.</span></li>
         <li><span class="dot">🛟</span><span><b>Failover by itself.</b> If an instance stops, the others take its wallets within seconds, with their saved progress.</span></li>
         <li><span class="dot">🔂</span><span><b>Never a double alert.</b> The database accepts each trade once, and only the instance that saved it alerts.</span></li>
-        <li><span class="dot">👑</span><span><b>One leader.</b> It runs the once-only jobs, confluence across every instance and the Telegram bot, and passes them on if it goes.</span></li>
+        <li><span class="dot">👑</span><span><b>One leader.</b> It runs the once-only jobs, confluence across every instance, the Telegram bot and discovery, and passes them on if it goes.</span></li>
       </ul>
     </div>
     <div class="cluster reveal" aria-label="Three Snitch instances sharing a watchlist">
@@ -350,7 +397,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <details><summary>What does it cost to run?</summary><p>Snitch itself is free to deploy. You pay Railway for the resources the service and its database use, on Railway's usage-based pricing. It's one small service and a small Postgres.</p></details>
       <details><summary>Which exchanges does it support?</summary><p>All of them, by design. Detection works from the wallet's balance changes, so any venue that moves tokens in or out of a wallet is covered, including new ones. A venue's name is only a label.</p></details>
       <details><summary>Why do some amounts start with a ~?</summary><p>A wallet's SOL change also includes transaction fees, account rent and tips, so the money side is approximate unless a venue published a figure that reconciles with the wallet's own balances. Snitch marks the difference instead of hiding it.</p></details>
-      <details><summary>Does it tell me which wallets to follow, or which are winning?</summary><p>No. Snitch reports what the wallets you choose actually did. It shows profit on a single sale when it saw the buy, and never invents a win rate or a lifetime record.</p></details>
+      <details><summary>Does it suggest wallets to follow?</summary><p>Yes: the Discover page lists wallets that bought ahead of yours, plus GMGN's smart money if you add a GMGN key, each checked against bars you set. It only proposes; you add a wallet with one tap or dismiss it for good. It's on by default and a switch turns it off.</p></details>
+      <details><summary>Does it tell me which of my wallets are winning?</summary><p>No. For the wallets you watch, Snitch reports what they actually did. It shows profit on a single sale when it saw the buy, and never invents a win rate or a lifetime record. The track records on the Discover page are GMGN's, and labelled that way.</p></details>
       <details><summary>Where do the market caps come from?</summary><p>DexScreener, and every alert says so. Snitch cannot measure a market cap itself (that needs a circulating supply, which nothing on chain states), so it shows DexScreener's figure, credited to DexScreener, and never a fully diluted value dressed up as one.</p></details>
       <details><summary>Can my group see it without being able to change anything?</summary><p>Yes. Set a viewer password and share it: viewers see every trade, wallet and token page, but not the settings or your wallet notes, and the server refuses any change they try. Changing the password logs them all out.</p></details>
       <details><summary>Can I manage it from my phone?</summary><p>The web UI works on a phone, and with your Telegram user ID set as an admin you can <code>/add</code>, <code>/remove</code>, <code>/pause</code>, <code>/mute</code> and <code>/list</code> wallets straight from Telegram. Commands only touch the watchlist, never the settings.</p></details>
