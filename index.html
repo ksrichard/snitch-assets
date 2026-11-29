@@ -246,7 +246,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section id="new" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="kicker">New in 0.2</div>
+      <div class="kicker">New in 0.2 · out now</div>
       <h2>Sharper tips, tighter control.</h2>
       <p>Everything a trader asked for, without turning the informant into a trader.</p>
     </div>
@@ -254,14 +254,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="card reveal"><div class="ico">🆕</div><h3>New position or sold out</h3><p>Every alert says whether the wallet just opened a position, added to one, trimmed it, or sold out, read from its own balance before and after.</p></div>
       <div class="card reveal"><div class="ico">⚡</div><h3>Latency on every alert</h3><p>How many seconds after the block Snitch had it ready. Speed is what you judge a tracker on, so it shows its own.</p></div>
       <div class="card reveal"><div class="ico">📊</div><h3>Token context</h3><p>Market cap, liquidity and age at a glance, credited to DexScreener every time. Snitch never passes a third party's figure off as its own.</p></div>
-      <div class="card reveal"><div class="ico">🎛️</div><h3>Rules per wallet</h3><p>Buys only, sells only, a SOL or dollar minimum, or mute for a few hours. A quiet trade is still saved; only the ping waits.</p></div>
-      <div class="card reveal"><div class="ico">🏷️</div><h3>Groups to channels</h3><p>Tag wallets as KOLs, whales or funds, and send each group to its own Telegram or Discord channel.</p></div>
+      <div class="card reveal"><div class="ico">🎛️</div><h3>Rules and notes per wallet</h3><p>Buys only, sells only, a SOL or dollar minimum, or mute for a few hours, plus your own notes on its page. A quiet trade is still saved; only the ping waits.</p></div>
+      <div class="card reveal"><div class="ico">🏷️</div><h3>Groups to channels</h3><p>Tag wallets as KOLs, whales or funds, and send each group to its own Telegram channel, Discord channel or webhook. Set it all up from the Settings page.</p></div>
       <div class="card reveal"><div class="ico">🔘</div><h3>Your trade buttons</h3><p>Photon, Axiom, GMGN, BullX, Trojan or your own: add, reorder and give each an icon. Put your referral link in and earn from your alerts.</p></div>
       <div class="card reveal"><div class="ico">📈</div><h3>Since the alert</h3><p>Every trade shows how its token has moved since you were told, and each token gets a page with every tracked wallet in it.</p></div>
-      <div class="card reveal"><div class="ico">🕰️</div><h3>History on day one</h3><p>Add a wallet and see its last trades straight away, marked as history and never alerted.</p></div>
+      <div class="card reveal"><div class="ico">🕰️</div><h3>History on day one</h3><p>Add a wallet from the UI, the API or Telegram and see its last trades straight away, marked as history and never alerted.</p></div>
       <div class="card reveal"><div class="ico">💸</div><h3>Transfers and outages</h3><p>Hear when a watched wallet moves a pile of SOL without trading, and when the live stream drops and comes back.</p></div>
       <div class="card reveal"><div class="ico">🤖</div><h3>Telegram commands</h3><p><code>/add</code>, <code>/mute</code>, <code>/list</code>, <code>/status</code> from your phone. Only the user IDs you name; everyone else is ignored.</p></div>
-      <div class="card reveal"><div class="ico">👀</div><h3>A viewer login</h3><p>Share the dashboard with friends or your group with a second password that can look at everything and change nothing.</p></div>
+      <div class="card reveal"><div class="ico">👀</div><h3>A viewer login</h3><p>Share the dashboard with friends or your group with a second password that can look at everything, change nothing, and never read your notes.</p></div>
       <div class="card reveal"><div class="ico">🔔</div><h3>Browser alerts</h3><p>A notification and a sound for every live trade while a Snitch tab is open. And a blocklist for the tokens you never want to hear about.</p></div>
     </div>
   </div>
@@ -352,8 +352,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <details><summary>Why do some amounts start with a ~?</summary><p>A wallet's SOL change also includes transaction fees, account rent and tips, so the money side is approximate unless a venue published a figure that reconciles with the wallet's own balances. Snitch marks the difference instead of hiding it.</p></details>
       <details><summary>Does it tell me which wallets to follow, or which are winning?</summary><p>No. Snitch reports what the wallets you choose actually did. It shows profit on a single sale when it saw the buy, and never invents a win rate or a lifetime record.</p></details>
       <details><summary>Where do the market caps come from?</summary><p>DexScreener, and every alert says so. Snitch cannot measure a market cap itself (that needs a circulating supply, which nothing on chain states), so it shows DexScreener's figure, credited to DexScreener, and never a fully diluted value dressed up as one.</p></details>
-      <details><summary>Can my group see it without being able to change anything?</summary><p>Yes. Set a viewer password and share it: viewers see every trade, wallet and token page, but not the settings, and the server refuses any change they try. Changing the password logs them all out.</p></details>
+      <details><summary>Can my group see it without being able to change anything?</summary><p>Yes. Set a viewer password and share it: viewers see every trade, wallet and token page, but not the settings or your wallet notes, and the server refuses any change they try. Changing the password logs them all out.</p></details>
       <details><summary>Can I manage it from my phone?</summary><p>The web UI works on a phone, and with your Telegram user ID set as an admin you can <code>/add</code>, <code>/remove</code>, <code>/pause</code>, <code>/mute</code> and <code>/list</code> wallets straight from Telegram. Commands only touch the watchlist, never the settings.</p></details>
+      <details><summary>Can different groups go to different channels?</summary><p>Yes. Give wallets a group (KOLs, whales, funds) and route each group to its own Telegram channel or topic, Discord channel or webhook, from the Settings page. Confluence alerts and notices still reach every channel.</p></details>
       <details><summary>How many wallets can it watch?</summary><p>As many as your RPC endpoint can keep up with. On the public endpoint, start with a handful; a paid endpoint handles far more. And when one instance is not enough, add replicas: they share the watchlist.</p></details>
       <details><summary>Can I run more than one instance?</summary><p>Yes. Raise the replicas on Railway and the instances split the wallets evenly through the shared database. If one stops, the others take over its wallets within seconds, and an alert never goes out twice. Each instance opens its own RPC connections, so check your RPC plan's limits.</p></details>
     </div>
