@@ -112,6 +112,29 @@ h2{font-size:clamp(32px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margi
 .ledger .plus{color:var(--buy)}.ledger .minus{color:var(--sell)}
 .ledger .verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgb(61 220 151/10%);color:var(--buy);font-weight:600}
 
+/* scaling */
+.scale .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center}
+@media (max-width:940px){.scale .wrap{grid-template-columns:1fr}}
+.scale-points{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:14px}
+.scale-points li{display:flex;gap:12px;color:var(--text-2);font-size:16.5px}
+.scale-points li b{color:var(--text)}
+.scale-points .dot{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ink-3);border:1px solid var(--line);font-size:15px}
+.cluster{position:relative;background:var(--ink-0);border:1px solid var(--line);border-radius:20px;padding:22px}
+.cluster-db{font:600 12px var(--mono);letter-spacing:.18em;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:16px}
+.cluster-db b{color:var(--tape)}
+.nodes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:520px){.nodes{grid-template-columns:1fr}}
+.node{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:14px;transition:opacity .4s,transform .4s}
+.node.leader{border-color:rgb(255 210 63/45%);box-shadow:0 0 0 1px rgb(255 210 63/15%) inset}
+.node.down{opacity:.25;transform:scale(.97)}
+.node-head{display:flex;justify-content:space-between;align-items:center;font:600 12px var(--mono);color:var(--text-2);margin-bottom:10px}
+.node-head .crown{color:var(--tape)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;align-content:flex-start}
+.chip{font:600 11px var(--mono);padding:4px 8px;border-radius:7px;background:var(--ink-3);border:1px solid var(--line);color:var(--text-2);animation:pop .4s ease}
+.chip.moved{border-color:rgb(61 220 151/50%);color:var(--buy)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.cluster-note{font:12px var(--mono);color:var(--muted);text-align:center;margin-top:14px;min-height:18px}
+
 /* screenshots */
 .shots{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
 @media (max-width:940px){.shots{grid-template-columns:1fr}}
@@ -161,6 +184,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="links">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
+      <a href="#scale">Scaling</a>
       <a href="#faq">FAQ</a>
       <a class="btn btn-tape btn-sm" href="https://railway.com/deploy/snitch">Deploy</a>
     </div>
@@ -180,7 +204,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </a>
         <a class="btn btn-ghost" href="#how">See how it works</a>
       </div>
-      <div class="trust"><span>Holds no keys</span><span>Your own database</span><span>Every venue</span><span>Up in ~2 minutes</span></div>
+      <div class="trust"><span>Holds no keys</span><span>Your own database</span><span>Every venue</span><span>Up in ~2 minutes</span><span>Scales with replicas</span></div>
     </div>
 
     <div class="feed" aria-label="Example alerts">
@@ -235,6 +259,27 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   </div>
 </section>
 
+<section class="scale" id="scale">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">More snitches, same case</div>
+      <h2>Need more muscle? Add replicas.</h2>
+      <p style="color:var(--text-2);font-size:18px;margin-top:16px">Raise the replica count on Railway and the instances split your watchlist evenly between them. Nothing to configure, nothing to coordinate.</p>
+      <ul class="scale-points">
+        <li><span class="dot">⚖️</span><span><b>An even split.</b> Every wallet belongs to exactly one instance, and adding one moves only its own share.</span></li>
+        <li><span class="dot">🛟</span><span><b>Failover by itself.</b> If an instance stops, the others take its wallets within seconds, with their saved progress.</span></li>
+        <li><span class="dot">🔂</span><span><b>Never a double alert.</b> The database accepts each trade once, and only the instance that saved it alerts.</span></li>
+        <li><span class="dot">👑</span><span><b>One leader.</b> It runs the once-only jobs, confluence across every instance and the Telegram bot, and passes them on if it goes.</span></li>
+      </ul>
+    </div>
+    <div class="cluster reveal" aria-label="Three Snitch instances sharing a watchlist">
+      <div class="cluster-db">🗄️ ONE <b>POSTGRES</b>: WATCHLIST · HEARTBEATS · EVERY TRADE</div>
+      <div class="nodes" id="nodes"></div>
+      <div class="cluster-note" id="cluster-note"></div>
+    </div>
+  </div>
+</section>
+
 <section id="look">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -280,7 +325,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <details><summary>Which exchanges does it support?</summary><p>All of them, by design. Detection works from the wallet's balance changes, so any venue that moves tokens in or out of a wallet is covered, including new ones. A venue's name is only a label.</p></details>
       <details><summary>Why do some amounts start with a ~?</summary><p>A wallet's SOL change also includes transaction fees, account rent and tips, so the money side is approximate unless a venue published a figure that reconciles with the wallet's own balances. Snitch marks the difference instead of hiding it.</p></details>
       <details><summary>Does it tell me which wallets to follow, or which are winning?</summary><p>No. Snitch reports what the wallets you choose actually did. It shows profit on a single sale when it saw the buy, and never invents a win rate or a lifetime record.</p></details>
-      <details><summary>How many wallets can it watch?</summary><p>As many as your RPC endpoint can keep up with. On the public endpoint, start with a handful; a paid endpoint handles far more.</p></details>
+      <details><summary>How many wallets can it watch?</summary><p>As many as your RPC endpoint can keep up with. On the public endpoint, start with a handful; a paid endpoint handles far more. And when one instance is not enough, add replicas: they share the watchlist.</p></details>
+      <details><summary>Can I run more than one instance?</summary><p>Yes. Raise the replicas on Railway and the instances split the wallets evenly through the shared database. If one stops, the others take over its wallets within seconds, and an alert never goes out twice. Each instance opens its own RPC connections, so check your RPC plan's limits.</p></details>
     </div>
   </div>
 </section>
@@ -328,6 +374,44 @@ function push(){
 }
 for (let n = 0; n < 4; n++) push();
 if (!reduce) setInterval(push, 2600);
+
+// Three instances sharing nine wallets. Every few seconds one stops and its wallets
+// move to the others; then it comes back and takes its share again. Illustrative.
+(() => {
+  const wallets = ['whale-1', 'kol-2', 'shark', 'orca-7', 'degen', 'fund-3', 'bot-x', 'early', 'insider'];
+  const names = ['snitch-a', 'snitch-b', 'snitch-c'];
+  const nodes = document.getElementById('nodes');
+  const note = document.getElementById('cluster-note');
+  if (!nodes) return;
+  // Rendezvous hashing, as Snitch does it: the live instance with the highest
+  // hash of (instance, wallet) owns it, so a stop moves only that instance's share.
+  const hash = (text) => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136271);
+  const owner = (w, live) => live.reduce((best, n) => (hash(`${n}:${w}`) > hash(`${best}:${w}`) ? n : best), live[0]);
+  let previous = {};
+  function draw(live, leader, text) {
+    nodes.innerHTML = '';
+    for (const name of names) {
+      const up = live.includes(name);
+      const mine = up ? wallets.filter((w) => owner(w, live) === name) : [];
+      const el = document.createElement('div');
+      el.className = 'node' + (name === leader ? ' leader' : '') + (up ? '' : ' down');
+      el.innerHTML = `<div class="node-head"><span>${name}</span><span class="crown">${name === leader ? '👑 leader' : up ? '' : 'stopped'}</span></div>` +
+        `<div class="chips">${mine.map((w) => `<span class="chip${previous[w] && previous[w] !== name ? ' moved' : ''}">${w}</span>`).join('')}</div>`;
+      nodes.appendChild(el);
+    }
+    previous = Object.fromEntries(wallets.map((w) => [w, owner(w, live)]));
+    note.textContent = text;
+  }
+  const steps = [
+    [names, 'snitch-a', '3 instances · 9 wallets, split evenly'],
+    [['snitch-b', 'snitch-c'], 'snitch-b', 'snitch-a stopped: its wallets moved, and snitch-b took the lead'],
+    [names, 'snitch-b', 'snitch-a is back and takes its share again'],
+  ];
+  let step = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  draw(...steps[0]);
+  if (!reduce) setInterval(() => { step = (step + 1) % steps.length; draw(...steps[step]); }, 3800);
+})();
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
